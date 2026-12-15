@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.3 — AH-001 pump pause (testing candidate)
+
+- Match the official app's observed Pump Off/On writes with the thermostat
+  enabled on the tested firmware and in Static mode, keeping the thermostat
+  enable state and target intact.
+- Retain the old safeguard for unverified firmware, non-static modes and
+  unknown thermostat state. Continue to verify acknowledgements and readback.
+- Add regression tests for pump pause/resume and precaution/error paths.
+- Official-app power observation completed; live Home Assistant validation
+  pending.
+
 ## 0.2.2 — initial community testing package
 
 - Added HACS metadata, GitHub validation workflows, public repository documentation,

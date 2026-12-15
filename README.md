@@ -39,9 +39,11 @@ by default because their precise semantics or units are still being investigated
 
 - Aquael Hypermax Link, core firmware 4.2.685, display firmware 2.29.2 and motor
   firmware 1.46.4.
-- The 0.2.0 release was successfully used on a real Hypermax Link and Home Assistant.
-- This packaging release is based on 0.2.1. Its protocol checks pass simulated
-  tests; wider Home Assistant version and firmware compatibility needs community testing.
+- Releases through 0.2.2 have been installed on a real Hypermax Link and Home Assistant.
+- For 0.2.3, the official app's pump-pause command has been captured and a
+  supervised plug-power observation supported native heater suspension on the
+  listed firmware. The revised HA control is covered by simulated protocol tests;
+  it requires a supervised live HA test before wider deployment.
 
 Other Aquael models (including lighting and Bluetooth-only filters) have not
 been tested or claimed as supported.
@@ -86,12 +88,18 @@ on the Internet.
 ## Important operation notes
 
 - The controls use the filter's verified static operating mode.
-- The integration blocks stopping the pump while the thermostat is enabled and
-  blocks enabling the heater while the pump is off. Turn off the thermostat
-  before stopping circulation.
-- These are software precautions, not independent confirmation of physical flow
-  or heating. Never rely on this integration as the sole aquarium safety or
-  life-support control. Use the device's own protections and suitable monitoring.
+- On the tested firmware combination above, with both modules in Static mode,
+  stopping the pump leaves the enabled thermostat and its target unchanged.
+  The command matches the official app; the filter handles heating suspension
+  and resumption. Other firmware, unknown heater state, and non-static modes
+  retain the precaution of requiring the thermostat to be off before stopping
+  the pump.
+- Enabling the thermostat or adjusting its target while the pump is stopped
+  remains blocked. An enabled thermostat is not necessarily actively heating.
+- Live HA validation of the revised behaviour is still pending. Never rely on
+  software flags or this integration as independent confirmation of physical
+  flow or heating, or as the sole aquarium safety or life-support control.
+  Use the device's own protections and suitable monitoring.
 - The thermostat setpoint is not editable when the heater is off. Enable the
   thermostat first, then set the temperature in a separate action.
 - Do not use the Aquael app and Home Assistant to make conflicting simultaneous
