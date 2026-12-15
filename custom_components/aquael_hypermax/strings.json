@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Aquael Hypermax Link",
+        "description": "Enter the filter's local IPv4 address. The integration communicates on UDP port 2390.",
+        "data": {
+          "host": "Filter IP address"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not read the filter. Check the IP address, LAN connection and whether UDP port 2390 is available.",
+      "invalid_host": "Enter the filter’s private IPv4 address."
+    },
+    "abort": {
+      "already_configured": "This filter is already configured."
+    }
+  }
+}
