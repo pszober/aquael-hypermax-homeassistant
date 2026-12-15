@@ -209,11 +209,28 @@ class AquaelClient:
             before = await self._read_locked()
             if before["ModuleState"]["Pump"] == requested:
                 return before
+            heater_state = before["ModuleState"].get("Heater")
             if enabled:
                 self._require_static(before, "Pump")
-            elif before["ModuleState"].get("Heater") != "Off":
-                # Never stop water circulation while heating is enabled or unknown.
-                raise AquaelError("Turn the thermostat off before stopping the pump")
+            elif heater_state != "Off":
+                if heater_state != "On":
+                    raise AquaelError(
+                        "Thermostat state is unknown; turn it off before stopping the pump"
+                    )
+                self._require_static(before, "Pump")
+                self._require_static(before, "Heater")
+                # AH-001: the official app sends only Pump Off. On the tested
+                # firmware, a supervised plug-power observation supported
+                # native heating suspension with the thermostat still enabled.
+                # Do not assume the same behaviour on unverified firmware.
+                firmware = before.get("FirmwareVersion")
+                tested = {"core": "4.2.685", "hmi": "2.29.2", "bldc": "1.46.4"}
+                if not isinstance(firmware, dict) or any(
+                    firmware.get(key) != value for key, value in tested.items()
+                ):
+                    raise AquaelError(
+                        "Turn the thermostat off before stopping the pump on unverified firmware"
+                    )
             ack = await self._exchange(
                 {"Set": {"ModuleState": {"Module": "Pump", "State": requested}}},
                 "SetResponse",
@@ -223,6 +240,18 @@ class AquaelClient:
             after = await self._read_locked()
             if after["ModuleState"]["Pump"] != requested:
                 raise AquaelError("Pump state could not be verified; check the filter")
+            if heater_state == "On" and (
+                after["ModuleState"].get("Heater") != "On"
+                or not math.isclose(
+                    after["FilterStaticTemperature"],
+                    before["FilterStaticTemperature"],
+                    abs_tol=0.02,
+                    rel_tol=0,
+                )
+            ):
+                raise AquaelError(
+                    "Thermostat settings changed during the pump command; check the filter"
+                )
             return after
 
     async def async_set_heater(
